@@ -1,0 +1,31 @@
+name: Build only
+
+on:
+  pull_request:
+    branches: [ master, main ]
+  push:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: |
+            8
+            17
+            21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: chmod +x gradlew
+      - run: ./gradlew --build-cache setupCIWorkspace
+      - run: ./gradlew --build-cache assemble -x test -x spotlessJavaCheck -x spotlessCheck
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-libs
+          path: build/libs/
