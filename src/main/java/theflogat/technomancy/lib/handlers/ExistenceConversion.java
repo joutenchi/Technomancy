@@ -8,7 +8,7 @@ import net.minecraft.entity.passive.EntityVillager;
 
 public final class ExistenceConversion {
 
-    static HashMap<Class<? extends Entity>, Integer> values = new HashMap<>();
+    static HashMap<Class<?>, Integer> values = new HashMap<>();
 
 	static {
 		values.put(EntityVillager.class, 50);
@@ -18,8 +18,8 @@ public final class ExistenceConversion {
 	}
 
     public static int getValue(EntityLivingBase ent) {
-        Class<? extends Entity> c = ent.getClass();
-        for (Class<? extends Entity> b : values.keySet()) {
+        Class<?> c = ent.getClass();
+        for (Class<?> b : values.keySet()) {
             if (b.isAssignableFrom(c)) {
                 return values.get(b);
             }
