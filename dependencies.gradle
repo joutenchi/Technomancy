@@ -33,19 +33,8 @@
  *
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
-elytraModpackVersion {
-    gtnhVersion = "2.9.0"
-    // Elytra conventions v1.1.1 将此值直接作为 allowFromCaching 传入；设为 true 才会读取本地清单。
-    manifestNoCache = true
-    attachManifestVersionToJar = false
-}
 dependencies {
     //runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
     api("thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev")
-    api(gtnhDev("Botania"))
-    api(gtnhDev("BloodMagic"))
-}
-@SuppressWarnings('GrMethodMayBeStatic')
-String gtnhDev(String name, String classifier = "dev") {
-    return elytraModpackVersion.gtnh(name, classifier)
+    api("curse.maven:botania-225643:2283837")
 }
