@@ -4,7 +4,7 @@
     "modid": "technom",
     "name": "Technomancy",
     "description": "Science and magic. What could go wrong?",
-    "version": "${version}",
+    "version": "${modVersion}",
     "mcversion": "${mcversion}",
     "url": "http://goo.gl/3q163x",
     "updateUrl": "",
