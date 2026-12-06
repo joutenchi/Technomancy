@@ -5,7 +5,7 @@
     "name": "Technomancy",
     "description": "Science and magic. What could go wrong?",
     "version": "${modVersion}",
-    "mcversion": "${mcversion}",
+    "mcversion": "${minecraftVersion}",
     "url": "http://goo.gl/3q163x",
     "updateUrl": "",
     "authorList": ["Democretes", "theflogat", "Mordenkainen"],

@@ -31,14 +31,14 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;
 
-@Mod(modid = Ref.MOD_ID, 
-name = Ref.MOD_NAME, 
-version = Ref.MOD_VERSION, 
+@Mod(modid = Ref.MOD_ID,
+name = Ref.MOD_NAME,
+version = Ref.MOD_VERSION,
 dependencies = "after:*")
 
-//@NetworkMod(channels = { Ref.CHANNEL_NAME }, 
-//	clientSideRequired = true, 
-//	serverSideRequired = false, 
+//@NetworkMod(channels = { Ref.CHANNEL_NAME },
+//	clientSideRequired = true,
+//	serverSideRequired = false,
 //	packetHandler = PacketHandler.class)
 
 public class Technomancy {
@@ -52,17 +52,17 @@ public class Technomancy {
 	public static CreativeTabs tabsTM = new CreativeTabTM(CreativeTabs.getNextID(), Ref.MOD_ID);
 
 	public static Logger logger;
-	
+
 	public static ArmorMaterial existencePower = EnumHelper.addArmorMaterial("existencePower", 20, new int[] {4, 4, 4, 4}, 35);
 
 	@EventHandler
 	public void preInit(FMLPreInitializationEvent event) {
 		logger = event.getModLog();
-		
+
 		if(Potion.potionTypes.length < 256) {
 			expandPotions();
 		}
-	    
+
 		ConfigHandler.init(new File(event.getModConfigurationDirectory(), Ref.MOD_NAME + ".cfg"));
 		PacketHandler.instance = new PacketHandler();
 		new EventRegister();
@@ -75,7 +75,7 @@ public class Technomancy {
 		for(IModModule mod : CompatibilityHandler.mods) {
 			mod.Init();
 		}
-		
+
 		TMItems.initTechnomancy();
 		TMBlocks.initTechnomancy();
 		TMPotions.initTechnomancy();
@@ -96,23 +96,23 @@ public class Technomancy {
 
 		ConfigHandler.initOreConfigs();
 
-		TMItems.initPureOres();
+//		TMItems.initPureOres();
 
 		CraftingHandler.initTechnomancyRecipes();
-		CraftingHandler.initFurnaceRecipes();
+//		CraftingHandler.initFurnaceRecipes();
 
 		for(IModModule mod : CompatibilityHandler.mods) {
 			mod.RegisterRecipes();
 		}
-	
+
 		for(IModModule mod : CompatibilityHandler.mods) {
 			mod.PostInit();
 		}
 	}
-	
+
 	private void expandPotions() {
 		Potion[] potionTypes = null;
-		
+
 	    for (Field f : Potion.class.getDeclaredFields()) {
 	        f.setAccessible(true);
 	        try {

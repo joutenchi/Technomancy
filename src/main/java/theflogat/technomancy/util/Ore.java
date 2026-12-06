@@ -25,65 +25,52 @@ import net.minecraftforge.oredict.OreDictionary;
 public class Ore {
 
 	public static final ArrayList<Ore> ores = new ArrayList<Ore>();
-	public static final ArrayList<String> oreNames = new ArrayList<String>();
+    public static final Set<String> oreNames = new LinkedHashSet<>();  // 去重 + 保持顺序
 
 	public static Ore newOre(String dictName, ItemStack ingot, String name) {
-		oreNames.add(dictName);
-		return new Ore(dictName, ingot, name);
+        if (!oreNames.add(dictName)) return null;  // 已存在，跳过
+        return new Ore(dictName, ingot, name);
 	}
-	
+
 	public static void init() {
 		getMetalsWithPrefixes("ore", "ingot");
 	}
-	
+
 	private static void getMetalsWithPrefixes(String prefix1, String prefix2) {
-		for (String name : OreDictionary.getOreNames()) {
-			if (name.startsWith(prefix1) && !OreDictionary.getOres(name).isEmpty()) {
-				String oreName = name.substring(prefix1.length());
-				foundit:
-				for (String n : OreDictionary.getOreNames()) {
-					if (n.equals(prefix2 + oreName) && !OreDictionary.getOres(n).isEmpty()) {
-						for (ItemStack ore : OreDictionary.getOres(name)) {
-							ItemStack testIngot = FurnaceRecipes.smelting().getSmeltingResult(ore);
-							if (testIngot != null) {
-								for (ItemStack ingot: OreDictionary.getOres(n)) {
-									if (testIngot.isItemEqual(ingot) && testIngot.getItemDamage() == ingot.getItemDamage()) {
-										newOre(name, testIngot, oreName);
-										break foundit;
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		
-		if (oreNames.contains("oreAluminum") && oreNames.contains("oreAluminium")) {
-			Iterator<Ore> oreIter = ores.iterator();
-			while (oreIter.hasNext()) {
-				Ore ore = oreIter.next();
-				if (ore.oreName() == "oreAluminium") {
-					oreIter.remove();
-					oreNames.remove("oreAluminium");
-					break;
-				}
-			}
-		}
+        // 第一遍：把所有 ingotXxx 建成 suffix -> List<ItemStack> 的索引
+        Map<String, List<ItemStack>> ingotIndex = new HashMap<>();
+        for (String name : OreDictionary.getOreNames()) {
+            if (!name.startsWith("ingot")) continue;
+            List<ItemStack> stacks = OreDictionary.getOres(name);
+            if (stacks.isEmpty()) continue;
+            ingotIndex.put(name.substring(5), stacks);  // "Iron" -> [ingotIron 的栈]
+        }
+
+        // 第二遍：对每个 oreXxx，直接查索引，不再内层遍历 oreNames
+        for (String name : OreDictionary.getOreNames()) {
+            if (!name.startsWith("ore")) continue;
+            String suffix = name.substring(3);
+            List<ItemStack> ingots = ingotIndex.get(suffix);
+            if (ingots == null) continue;
+
+            for (ItemStack ore : OreDictionary.getOres(name)) {
+                ItemStack smelt = FurnaceRecipes.smelting().getSmeltingResult(ore);
+                if (smelt == null) continue;
+                for (ItemStack ingot : ingots) {
+                    if (smelt.isItemEqual(ingot)) {
+                        newOre(name, smelt, suffix);
+                        break;  // 这个 ore 已匹配，跳出 ingot 循环
+                    }
+                }
+            }
+        }
 	}
 
-	private static String adjustName(String name) {
-		if (name.equals("FzDarkIron"))
-			return "Dark Iron";
-		else
-			return name;
-	}
-	
 	public static void initColors() {
 		for (Ore ore : ores)
 			ore.setColor(getColor(ore.oreName().substring(3)));
 	}
-	
+
 	private static int getStackColor(ItemStack stack, int pass) {
 		if (Loader.isModLoaded("gregtech"))
 			try {
@@ -178,7 +165,7 @@ public class Ore {
 		iconName = "textures/items/" + iconName + ".png";
 		return new ResourceLocation(string, iconName);
 	}
-	
+
 	public static boolean isProcessableOre(ItemStack items) {
 		int[] ids = OreDictionary.getOreIDs(items);
 		for (int id : ids) {
@@ -188,7 +175,7 @@ public class Ore {
 		}
 		return false;
 	}
-	
+
 	private final String oreName;
 	private String name;
 	private final ItemStack ingot;
@@ -200,14 +187,14 @@ public class Ore {
 	protected Ore(String oreName, ItemStack ingot, String name) {
 		this.oreName = oreName;
 		this.ingot = ingot;
-		this.name = adjustName(name);
+		this.name = name;
 		ores.add(this);
 	}
 
 	public String oreName() {
 		return oreName;
 	}
-	
+
 	public String name() {
 		return name;
 	}
@@ -223,11 +210,11 @@ public class Ore {
 	public void setColor(Color color) {
 		this.color = color;
 	}
-	
+
 	public void setPure(Item pure) {
 		pureItem = pure;
 	}
-	
+
 	public Item getPure() {
 		return pureItem;
 	}
@@ -235,13 +222,13 @@ public class Ore {
 	public int getIngotsPerStage(int stage) {
 		return ingotsPerStage[stage];
 	}
-	
+
 	public void setIngotsPerStage(List<String> nums) {
 		for (int i = 0 ; i < ingotsPerStage.length ; i++ ) {
 			ingotsPerStage[i] = Integer.parseInt(nums.get(i).trim());
 		}
 	}
-	
+
 	@Override
 	public int hashCode() {
 		return oreName.hashCode();
@@ -263,7 +250,7 @@ public class Ore {
 			oreNames.remove(oreName);
 		}
 	}
-	
+
 	public boolean getEnabled() {
 		return state;
 	}
