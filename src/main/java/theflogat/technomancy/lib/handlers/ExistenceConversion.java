@@ -1,6 +1,7 @@
 package theflogat.technomancy.lib.handlers;
 
 import java.util.HashMap;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.passive.EntityVillager;
