@@ -42,24 +42,24 @@ public class Page {
 		this.type = type;
 		image = img;
 	}
-	
+
 	public void setUAndV(int u, int v) {
 		this.u = u;
 		this.v = v;
 	}
-	
+
 	public void setImageOffsets(int x, int y) {
 		offsetX = x;
 		offsetY = y;
 	}
-	
+
 	public void addText(String txt){
 		str = txt;
 	}
 
 	public void addLines(String[] txt){
 		for(String t : txt){
-			str += "É " + t;
+			str += "∆í√ä" + t;
 		}
 		lines = true;
 	}
@@ -87,7 +87,7 @@ public class Page {
 			int actualLine = 0;
 			int actualInd = 0;
 			if(lines){
-				String[] sent = str.split("É ");
+				String[] sent = str.split("∆í√ä");
 				for(String str : sent){
 					String[] words = str.split(" ");
 					for(String s : words){
